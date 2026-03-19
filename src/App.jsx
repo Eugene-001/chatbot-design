@@ -1,6 +1,13 @@
+import React, { useState } from 'react'
 import ChatbotIcon from './Assets/ChatbotIcon'
+import ChatForm from './Assets/ChatForm'
+import ChatMessage from './Assets/ChatMessage'
 
 const App = () => {
+
+  const [chatHistory, setChatHistory] = useState([]);
+
+
   return (
     <div className="Container">
       <div className="chatbot-Popup">
@@ -22,7 +29,6 @@ const App = () => {
 
         <div className="chat-body">
 
-          {/* Bot message. */}
             <div className="message bot-message">
               <ChatbotIcon />
               <p className="message-text">
@@ -30,22 +36,17 @@ const App = () => {
               </p>
             </div>
 
-          {/* User Message */}
-            <div className="message user-message">
-              <p className="message-text">
-                There are a couple of things I need help with...
-              </p>
-            </div>
+            {chatHistory.map((chat, index) => (
+              <ChatMessage key={index} chat={chat}/>
+            ))}
 
+            
         </div>
 
 
             {/* Chat Footer */}
             <div className="chat-footer">
-              <form action="" className="chat-form">
-                <input type="text" placeholder='Enter Message' className="message-input" required />
-                <button className="material-symbols-rounded">arrow_upward</button>
-              </form>
+              <ChatForm  setChatHistory = {setChatHistory}/>
             </div>
 
       </div>
