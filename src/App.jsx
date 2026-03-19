@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import ChatbotIcon from './Assets/ChatbotIcon'
 import ChatForm from './Assets/ChatForm'
 import ChatMessage from './Assets/ChatMessage'
@@ -6,10 +6,49 @@ import ChatMessage from './Assets/ChatMessage'
 const App = () => {
 
   const [chatHistory, setChatHistory] = useState([]);
+  const [showChatbot, setShowChatbot] = useState(false);
+  const chatBodyRef = useRef();
 
+  const generateBotResponse = async (history) => {
+    const updateHistory = (text) => {
+      setChatHistory(prev => [...prev.filter(msg => msg.text !== "Thinking." ), {role: "model", text}])
+    }
+
+
+
+
+    //Format chat history to match API requirements..
+    history = history.map(({role, text}) => ({role, parts: [{text}]})) 
+
+    const reponseOptions = {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({contents: history})
+    } 
+    
+    try {
+      const response = await fetch(import.meta.env.VITE_API_URL, reponseOptions);
+      const data = await response.json();
+      if(!response.ok) throw new Error(data.error.message || "Something went wrong while fetching,...!")
+
+      const apiResponse = data.candidates[0].content.parts[0].text.trim();
+      updateHistory(apiResponse);
+
+    } catch (error){
+      console.log(error);
+    }
+  }
+
+  useEffect(() => {
+    chatBodyRef.current.scrollTo({top: chatBodyRef.current.scrollHeight, behavior: "smooth"})
+  }, [chatHistory]);
 
   return (
-    <div className="Container">
+    <div className={`container ${showChatbot ? 'show-chatbot' : ""}`}>
+      <button onClick={() => setShowChatbot(prev => !prev)} id="chatbot-toggler">
+        <span className="material-symbols-rounded">mode_comment</span>
+        <span className="material-symbols-rounded">close</span>
+      </button>
       <div className="chatbot-Popup">
 
          {/*Chat Bot Header Section.*/}
@@ -27,7 +66,7 @@ const App = () => {
 
         {/**Chat Bot Body Section.*/}
 
-        <div className="chat-body">
+        <div ref={chatBodyRef} className="chat-body">
 
             <div className="message bot-message">
               <ChatbotIcon />
@@ -46,7 +85,7 @@ const App = () => {
 
             {/* Chat Footer */}
             <div className="chat-footer">
-              <ChatForm  setChatHistory = {setChatHistory}/>
+              <ChatForm chatHistory={chatHistory} setChatHistory={setChatHistory} generateBotResponse={generateBotResponse}/>
             </div>
 
       </div>

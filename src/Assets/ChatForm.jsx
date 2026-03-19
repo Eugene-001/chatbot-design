@@ -1,6 +1,6 @@
 import { useRef } from "react";
 
-const ChatForm = ({setChatHistory}) => {
+const ChatForm = ({chatHistory, setChatHistory, generateBotResponse}) => {
 
     const inputRef = useRef();
 
@@ -13,6 +13,18 @@ const ChatForm = ({setChatHistory}) => {
         // Update history with the user messages.
         setChatHistory((history) => [...history, {role: "user", text: userMessage}]);
 
+       //Delay response.
+       setTimeout(() => {
+
+        //Add thinking messag...
+        setChatHistory((History) => [...History, {role: "model", text: "Thinking."}]);
+
+        //Generate bot response..
+
+        generateBotResponse([...chatHistory, {role: "user", text: userMessage}]); 
+       }, 600);
+
+        
         inputRef.current.value = '';
     }
 
